@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0c1222" />
+  <title>Health Track — Vishal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1222;
+      --bg2: #141c2f;
+      --card: #1a2438;
+      --card-hover: #212d45;
+      --border: #2a3650;
+      --text: #f0f2f7;
+      --muted: #8b95ad;
+      --accent: #34d399;
+      --accent-dim: rgba(52, 211, 153, 0.15);
+      --health: #38bdf8;
+      --important: #fbbf24;
+      --job: #a78bfa;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.45;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(52, 211, 153, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(56, 189, 248, 0.06), transparent);
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 5.5rem;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.2rem;
+    }
+
+    header .meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .score-hero {
+      background: linear-gradient(145deg, var(--card) 0%, var(--bg2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-hero::before {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, var(--accent-dim), transparent 70%);
+      pointer-events: none;
+    }
+
+    .score-hero .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-num span.dim {
+      font-size: 1.25rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ring-wrap {
+      flex-shrink: 0;
+    }
+
+    .ring {
+      width: 72px;
+      height: 72px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.4s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.3rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tabs button {
+      flex: 1;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.55rem 0.5rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tabs button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .panel { display: none; animation: fade 0.25s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cat-block { margin-bottom: 1.1rem; }
+
+    .cat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.45rem;
+      padding-left: 0.15rem;
+    }
+
+    .cat-label.health { color: var(--health); }
+    .cat-label.important { color: var(--important); }
+    .cat-label.job { color: var(--job); }
+
+    .habit-card {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.45rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .habit-card:active { transform: scale(0.99); }
+    .habit-card:hover { background: var(--card-hover); }
+    .habit-card.done {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--accent-dim);
+    }
+
+    .habit-card input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .habit-card .name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .habit-card.done .name {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(139, 149, 173, 0.5);
+    }
+
+    .grid-scroll {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.matrix {
+      border-collapse: collapse;
+      font-size: 0.68rem;
+      min-width: 100%;
+    }
+
+    table.matrix th,
+    table.matrix td {
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.35rem;
+      text-align: center;
+      min-width: 28px;
+    }
+
+    table.matrix th {
+      background: var(--bg2);
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    table.matrix th.habit-col,
+    table.matrix td.habit-col {
+      text-align: left;
+      min-width: 108px;
+      max-width: 108px;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 1;
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.72rem;
+      padding-left: 0.65rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    table.matrix th.habit-col { z-index: 3; background: var(--bg2); }
+
+    table.matrix th.today-col,
+    table.matrix td.today-col {
+      background: var(--accent-dim);
+    }
+
+    table.matrix tr.total td {
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    table.matrix tr.total td.habit-col {
+      color: var(--accent);
+    }
+
+    table.matrix input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-card h2 {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+
+    canvas { width: 100%; height: 200px; display: block; }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+
+    .legend .l-score::before { background: var(--accent); }
+    .legend .l-goal::before { background: var(--border); border: 1px dashed var(--muted); }
+
+    .plan-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      padding: 0 0.15rem;
+    }
+
+    .plan-bar strong { color: var(--text); }
+
+    .btn-ghost {
+      font: inherit;
+      font-size: 0.75rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Health Track</h1>
+      <p class="meta" id="headerMeta">30-day plan</p>
+    </header>
+
+    <section class="score-hero" aria-live="polite">
+      <div class="label">Today's progress</div>
+      <div class="score-row">
+        <div>
+          <div class="score-num"><span id="scoreNow">0</span><span class="dim"> / 10</span></div>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30" />
+            <circle class="ring-fg" id="ringFg" cx="36" cy="36" r="30"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="today" role="tab">Today</button>
+      <button type="button" data-tab="grid" role="tab">30-day grid</button>
+      <button type="button" data-tab="chart" role="tab">Graph</button>
+    </nav>
+
+    <section id="panel-today" class="panel active" role="tabpanel">
+      <div id="todayList"></div>
+    </section>
+
+    <section id="panel-grid" class="panel" role="tabpanel">
+      <div class="plan-bar">
+        <span>Day <strong id="planDayNum">1</strong> of 30</span>
+        <button type="button" class="btn-ghost" id="clearTodayBtn">Clear today</button>
+      </div>
+      <div class="grid-scroll">
+        <table class="matrix" id="matrixTable"></table>
+      </div>
+    </section>
+
+    <section id="panel-chart" class="panel" role="tabpanel">
+      <div class="chart-card">
+        <h2>Daily score — 30 days</h2>
+        <canvas id="chart" width="520" height="200"></canvas>
+        <div class="legend">
+          <span class="l-score">Your score</span>
+          <span class="l-goal">Goal: 10/10</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const HABITS = [
+      { id: "sprouts", label: "Sprouts", cat: "health" },
+      { id: "vitamins", label: "Vitamins", cat: "health" },
+      { id: "oats", label: "Oats", cat: "health" },
+      { id: "water", label: "3L water", cat: "health" },
+      { id: "workout", label: "Push Pull 30 min", cat: "health" },
+      { id: "call", label: "Ghar pe call", cat: "important" },
+      { id: "apply", label: "Apply (5 companies)", cat: "job" },
+      { id: "guess", label: "Guesstimation", cat: "job" },
+      { id: "rca", label: "RCA", cat: "job" },
+      { id: "cases", label: "Case studies", cat: "job" },
+    ];
+
+    const CATS = [
+      { key: "health", title: "Health", color: "health" },
+      { key: "important", title: "Important", color: "important" },
+      { key: "job", title: "Job", color: "job" },
+    ];
+
+    const PLAN_DAYS = 30;
+    const STORAGE_KEY = "healthTrackVishal_v2";
+    const PLAN_START_KEY = "healthTrackPlanStart";
+
+    function parseDate(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function dateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getPlanStart() {
+      let stored = localStorage.getItem(PLAN_START_KEY);
+      if (!stored) {
+        stored = dateKey(new Date());
+        localStorage.setItem(PLAN_START_KEY, stored);
+      }
+      return parseDate(stored);
+    }
+
+    function getPlanDays() {
+      const start = getPlanStart();
+      const days = [];
+      for (let i = 0; i < PLAN_DAYS; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        days.push(d);
+      }
+      return days;
+    }
+
+    function loadData() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getDayRecord(key) {
+      const data = loadData();
+      if (!data[key]) data[key] = {};
+      return data[key];
+    }
+
+    function setHabit(key, habitId, checked) {
+      const data = loadData();
+      if (!data[key]) data[key] = {};
+      if (checked) data[key][habitId] = true;
+      else delete data[key][habitId];
+      saveData(data);
+      flashSave();
+    }
+
+    function scoreFor(key) {
+      const day = loadData()[key] || {};
+      return HABITS.filter(h => day[h.id]).length;
+    }
+
+    function todayKey() {
+      return dateKey(new Date());
+    }
+
+    function planDayIndex() {
+      const start = getPlanStart();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      start.setHours(0, 0, 0, 0);
+      const diff = Math.floor((today - start) / 86400000);
+      return Math.min(Math.max(diff + 1, 1), PLAN_DAYS);
+    }
+
+    function flashSave() {
+      const t = document.getElementById("toast");
+      t.classList.add("show");
+      clearTimeout(flashSave._t);
+      flashSave._t = setTimeout(() => t.classList.remove("show"), 900);
+    }
+
+    function updateRing(score) {
+      const circ = 2 * Math.PI * 30;
+      const pct = score / HABITS.length;
+      const el = document.getElementById("ringFg");
+      el.style.strokeDashoffset = String(circ * (1 - pct));
+    }
+
+    function updateScore() {
+      const key = todayKey();
+      const s = scoreFor(key);
+      document.getElementById("scoreNow").textContent = s;
+      updateRing(s);
+      document.getElementById("planDayNum").textContent = planDayIndex();
+    }
+
+    function renderToday() {
+      const key = todayKey();
+      const day = getDayRecord(key);
+      const root = document.getElementById("todayList");
+      root.innerHTML = "";
+      const label = new Date().toLocaleDateString(undefined, {
+        weekday: "long", month: "short", day: "numeric",
+      });
+      document.getElementById("headerMeta").textContent =
+        `${label} · Day ${planDayIndex()} of ${PLAN_DAYS}`;
+
+      CATS.forEach(cat => {
+        const block = document.createElement("div");
+        block.className = "cat-block";
+        block.innerHTML = `<div class="cat-label ${cat.color}">${cat.title}</div>`;
+        HABITS.filter(h => h.cat === cat.key).forEach(h => {
+          const card = document.createElement("label");
+          card.className = "habit-card" + (day[h.id] ? " done" : "");
+          card.innerHTML = `
+            <input type="checkbox" ${day[h.id] ? "checked" : ""} />
+            <span class="name">${h.label}</span>`;
+          card.querySelector("input").addEventListener("change", e => {
+            setHabit(key, h.id, e.target.checked);
+            card.classList.toggle("done", e.target.checked);
+            updateScore();
+            renderMatrix();
+            drawChart();
+          });
+          block.appendChild(card);
+        });
+        root.appendChild(block);
+      });
+      updateScore();
+    }
+
+    function renderMatrix() {
+      const days = getPlanDays();
+      const tk = todayKey();
+      const table = document.getElementById("matrixTable");
+
+      let html = "<thead><tr><th class='habit-col'>Habit</th>";
+      days.forEach(d => {
+        const k = dateKey(d);
+        const isToday = k === tk;
+        const cls = isToday ? " today-col" : "";
+        html += `<th class="${cls.trim()}">${d.getDate()}<br><span style="font-weight:400;opacity:.7">${d.toLocaleString("en", { month: "short" })}</span></th>`;
+      });
+      html += "</tr></thead><tbody>";
+
+      HABITS.forEach(h => {
+        html += `<tr><td class="habit-col" title="${h.label}">${h.label}</td>`;
+        days.forEach(d => {
+          const k = dateKey(d);
+          const checked = !!(loadData()[k] || {})[h.id];
+          const isToday = k === tk;
+          html += `<td class="${isToday ? "today-col" : ""}">
+            <input type="checkbox" data-k="${k}" data-h="${h.id}" ${checked ? "checked" : ""} />
+          </td>`;
+        });
+        html += "</tr>";
+      });
+
+      html += '<tr class="total"><td class="habit-col">Total</td>';
+      days.forEach(d => {
+        const k = dateKey(d);
+        const isToday = k === tk;
+        html += `<td class="${isToday ? "today-col" : ""}">${scoreFor(k)}</td>`;
+      });
+      html += "</tr></tbody>";
+
+      table.innerHTML = html;
+
+      table.querySelectorAll('input[type="checkbox"]').forEach(inp => {
+        inp.addEventListener("change", e => {
+          setHabit(e.target.dataset.k, e.target.dataset.h, e.target.checked);
+          updateScore();
+          renderToday();
+          renderMatrix();
+          drawChart();
+        });
+      });
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+
+      const days = getPlanDays();
+      const points = days.map(d => ({
+        label: d.getDate(),
+        score: scoreFor(dateKey(d)),
+      }));
+
+      const pad = { l: 32, r: 14, t: 16, b: 28 };
+      const maxY = HABITS.length;
+      const plotW = w - pad.l - pad.r;
+      const plotH = h - pad.t - pad.b;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#2a3650";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= maxY; i += 2) {
+        const y = pad.t + plotH - (i / maxY) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(w - pad.r, y);
+        ctx.stroke();
+        ctx.fillStyle = "#8b95ad";
+        ctx.font = "10px DM Sans, system-ui";
+        ctx.textAlign = "right";
+        ctx.fillText(String(i), pad.l - 6, y + 3);
+      }
+
+      const goalY = pad.t + plotH - (maxY / maxY) * plotH;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#3d4d6a";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, goalY);
+      ctx.lineTo(w - pad.r, goalY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pts = points.map((p, i) => ({
+        x: pad.l + (i / Math.max(points.length - 1, 1)) * plotW,
+        y: pad.t + plotH - (p.score / maxY) * plotH,
+        score: p.score,
+      }));
+
+      if (pts.length > 1) {
+        const grad = ctx.createLinearGradient(pad.l, 0, w - pad.r, 0);
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(1, "#38bdf8");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        ctx.lineTo(pts[pts.length - 1].x, pad.t + plotH);
+        ctx.lineTo(pts[0].x, pad.t + plotH);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(52, 211, 153, 0.08)";
+        ctx.fill();
+      }
+
+      const todayIdx = planDayIndex() - 1;
+      pts.forEach((p, i) => {
+        const isToday = i === todayIdx && dateKey(days[i]) === todayKey();
+        ctx.fillStyle = isToday ? "#fbbf24" : "#34d399";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isToday ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (i % 3 === 0 || i === pts.length - 1) {
+          ctx.fillStyle = "#8b95ad";
+          ctx.font = "9px DM Sans, system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(points[i].label, p.x, h - 8);
+        }
+      });
+    }
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "chart") drawChart();
+        if (btn.dataset.tab === "grid") renderMatrix();
+      });
+    });
+
+    document.getElementById("clearTodayBtn").addEventListener("click", () => {
+      if (!confirm("Clear all ticks for today?")) return;
+      const data = loadData();
+      data[todayKey()] = {};
+      saveData(data);
+      renderToday();
+      renderMatrix();
+      drawChart();
+    });
+
+    renderToday();
+    renderMatrix();
+    drawChart();
+    window.addEventListener("resize", drawChart);
+  </script>
+</body>
+</html>
